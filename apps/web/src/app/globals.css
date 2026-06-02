@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --toolbar-height: 56px;
+    --sidebar-width: 240px;
+    --panel-width: 280px;
+  }
+
+  * {
+    @apply border-slate-200 dark:border-slate-700;
+  }
+
+  body {
+    @apply bg-white text-slate-900 antialiased;
+    @apply dark:bg-slate-900 dark:text-slate-100;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { @apply bg-transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-slate-300 dark:bg-slate-600 rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-slate-400 dark:bg-slate-500; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium
+           rounded-lg transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-700;
+  }
+  .btn-secondary {
+    @apply btn bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
+  }
+  .btn-ghost {
+    @apply btn text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+  .tool-btn {
+    @apply p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800
+           transition-colors duration-100 disabled:opacity-40 cursor-pointer;
+  }
+  .tool-btn-active {
+    @apply bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400;
+  }
+  .input {
+    @apply w-full px-3 py-2 text-sm border rounded-lg outline-none
+           bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100
+           border-slate-300 dark:border-slate-600
+           focus:border-brand-500 focus:ring-1 focus:ring-brand-500
+           placeholder:text-slate-400 dark:placeholder:text-slate-500;
+  }
+  .card {
+    @apply bg-white dark:bg-slate-800 rounded-xl border shadow-sm;
+  }
+  .panel {
+    @apply bg-slate-50 dark:bg-slate-900 border-r;
+  }
+}
+
+.pdf-page-container {
+  position: relative;
+  display: inline-block;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+  margin: 0 auto;
+}
+
+.pdf-canvas-layer, .annotation-canvas-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.pdf-canvas-layer {
+  pointer-events: none;
+}
+
+.pdf-highlight {
+  position: absolute;
+  background: rgba(255, 235, 59, 0.4);
+  mix-blend-mode: multiply;
+  border-radius: 2px;
+  cursor: pointer;
+}

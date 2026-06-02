@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  documents     Document[]
+  collaborations DocumentCollaborator[]
+  annotations    Annotation[]
+  replies        AnnotationReply[]
+  versions       DocumentVersion[]
+
+  @@map("users")
+}
+
+model Document {
+  id          String         @id @default(cuid())
+  name        String
+  originalName String
+  filePath    String
+  size        Int
+  pageCount   Int            @default(0)
+  status      DocumentStatus @default(processing)
+  thumbnailUrl String?
+  isPasswordProtected Boolean @default(false)
+  ownerId     String
+  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  collaborators DocumentCollaborator[]
+  annotations   Annotation[]
+  versions      DocumentVersion[]
+
+  @@map("documents")
+}
+
+enum DocumentStatus {
+  processing
+  ready
+  error
+}
+
+model DocumentCollaborator {
+  id         String           @id @default(cuid())
+  documentId String
+  userId     String
+  role       CollaboratorRole @default(viewer)
+  document   Document         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime         @default(now())
+
+  @@unique([documentId, userId])
+  @@map("document_collaborators")
+}
+
+enum CollaboratorRole {
+  viewer
+  commenter
+  editor
+  owner
+}
+
+model DocumentVersion {
+  id              String   @id @default(cuid())
+  documentId      String
+  version         Int
+  filePath        String
+  changesSummary  String?
+  createdById     String
+  document        Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdBy       User     @relation(fields: [createdById], references: [id])
+  createdAt       DateTime @default(now())
+
+  @@unique([documentId, version])
+  @@map("document_versions")
+}
+
+model Annotation {
+  id           String         @id @default(cuid())
+  documentId   String
+  pageIndex    Int
+  type         AnnotationType
+  positionX    Float
+  positionY    Float
+  width        Float
+  height       Float
+  content      String?
+  style        Json?
+  imageUrl     String?
+  fabricData   Json?
+  resolved     Boolean        @default(false)
+  authorId     String
+  document     Document       @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  author       User           @relation(fields: [authorId], references: [id])
+  replies      AnnotationReply[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@map("annotations")
+}
+
+enum AnnotationType {
+  highlight
+  underline
+  strikethrough
+  comment
+  sticky_note
+  text
+  image
+  rectangle
+  circle
+  arrow
+  line
+  freehand
+  signature
+}
+
+model AnnotationReply {
+  id           String     @id @default(cuid())
+  annotationId String
+  content      String
+  authorId     String
+  annotation   Annotation @relation(fields: [annotationId], references: [id], onDelete: Cascade)
+  author       User       @relation(fields: [authorId], references: [id])
+  createdAt    DateTime   @default(now())
+
+  @@map("annotation_replies")
+}
